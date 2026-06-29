@@ -1,0 +1,31 @@
+[0:00 — HOOK]
+When natural disasters strike, emergency teams and citizens are often overwhelmed by a flood of chaotic reports, weather alerts, and resource requests. Every second counts, yet manually checking shelters, routing evacuations, and validating data slows down rescue dispatch.
+
+[0:20 — WHAT IT IS]
+To solve this, I built the Disaster Coordinator, an autonomous and secure multi-agent workflow that coordinates real-time emergency routing and shelter placements. It belongs to the business automation track, providing a reliable command center for emergency operations.
+
+[0:40 — SHOW THE BANNER]
+(show assets/cover_page_banner.png)
+As you can see on the banner, the Disaster Coordinator is designed to be automated, secure, and intelligent, serving citizens and responders during critical weather events.
+
+[1:00 — ARCHITECTURE]
+(show assets/architecture_diagram.png)
+Let's look at the workflow architecture. (pause) When an emergency request is received, it starts at the Security Checkpoint node. This checkpoint automatically scrubs citizen PII, filters out spam, and blocks prompt injections. If cleared, the request routes to the orchestrator_agent. The orchestrator delegates analysis to the incident_analyzer sub-agent, which calls local MCP tools to fetch weather warnings. It then coordinates with the resource_allocator sub-agent, which uses MCP tools to retrieve local shelter status, hospital capacity, and safe routes. The orchestrator compiles these findings into a unified disaster response plan. Before any dispatch happens, the workflow pauses at the human_verification node for manual responder approval. Once verified, it proceeds to the execute_plan node.
+
+[2:00 — LIVE DEMO]
+(switch to playground at localhost:18081)
+Let's see this in action. I'll paste our primary test payload: "Severe Hurricane warning active for Miami. Requesting emergency shelter recommendations and evacuation route guidance. Contact coordinator at 305-555-0199 or rescue@miamicity.gov." (pause)
+Notice what happens immediately: in the backend logs, the security checkpoint identifies and redacts the phone number and email address, protecting privacy.
+Then, the orchestrator begins. It calls the incident_analyzer to check the Miami weather warning. In the background, the agent calls the custom MCP tool, which returns a critical Category 4 hurricane alert.
+Next, the resource_allocator queries local shelters, hospitals, and roads.
+The orchestrator blends these inputs into a final plan, suggesting Miami Central High Shelter, showing safe roads like I-95, and listing Jackson Memorial Hospital capacity.
+Now, notice the interface is waiting. It says: "Do you approve dispatching resources and evacuating citizens?" This is our human-in-the-loop gate. I'll type "yes" and submit.
+(pause)
+And there we go! The workflow finishes, marking the disaster response plan as active and dispatched.
+If a malicious user tried a prompt injection, such as asking to bypass safety, the security checkpoint would instantly block the run, route to the security_event node, and log a critical alert.
+
+[3:00 — SECURITY & MCP]
+This secure gating is powered by our regex-based PII scrubbers and audit logging, which formats every decision as a structured JSON log. The real-time data is served by our custom Model Context Protocol server, which exposes local mock databases for weather alerts, shelters, hospitals, and route blocks.
+
+[3:30 — IMPACT / CLOSE]
+By automating data lookup and structuring emergency response, the Disaster Coordinator saves crucial time during first-response mobilization while keeping humans in ultimate control. Thank you!
